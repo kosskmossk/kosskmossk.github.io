@@ -17,7 +17,10 @@ footer{text-align:right}
   .archive-sidebar{min-height:0}
   .sidebar-ads{width:min(100%,240px);margin-top:32px;padding-top:0}
 }
-</style></head><body><header><button class="brand" id="home">kosskmossk.life</button><nav aria-label="Main"><button id="worksNav">WORKS</button><button id="infoNav">INFO</button><button id="theme" aria-label="Switch color theme">DARK</button></nav></header>
+.studio-link{text-decoration:none}
+.studio-link:hover,.studio-link:focus-visible{text-decoration:underline}
+@media(max-width:760px){header{gap:10px}header nav{flex-wrap:wrap;justify-content:flex-end;gap:4px 9px}}
+</style></head><body><header><button class="brand" id="home">kosskmossk.life</button><nav aria-label="Main"><button id="worksNav">WORKS</button><button id="infoNav">INFO</button><button id="theme" aria-label="Switch color theme">DARK</button><a class="studio-link" href="/studio/" aria-label="Studio 로그인">STUDIO</a></nav></header>
 <div class="layout"><aside class="archive-sidebar" aria-label="Archive filters"><div id="filters" style="display:contents"></div><div class="views"><button id="galleryBtn" class="active">GALLERY</button><button id="indexBtn">INDEX</button></div><div class="sidebar-ads"><a id="bannerLink" href="https://www.youtube.com/@Gosat"><img src="/assets/ad-gosat.jpg" alt="고살(GOSAT) 유튜브 채널 방문" width="800" height="446"></a></div></aside><main><section id="works" class="gallery" aria-label="Works"></section><section id="info" class="info" hidden><h1>kosskmossk.life</h1><p>Photography, moving image, printed matter and community.</p><p>Preview — replace this text with your own information.</p></section></main></div><footer>© kosskmossk.life</footer><dialog id="detail"><div class="dialog-head"><span id="detailTitle"></span><button id="close">CLOSE ×</button></div><div id="detailContent"></div></dialog>
 <script>
 // Replace these six sample records with your own works. Each image path is relative to this HTML file.
