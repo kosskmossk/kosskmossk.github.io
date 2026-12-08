@@ -1,0 +1,68 @@
+
+backend:
+  name: github
+  repo: kosskmossk/kosskmossk.github.io
+  branch: main
+
+site_url: https://kosskmossk.life
+
+media_folder: /assets/uploads
+public_folder: /assets/uploads
+
+collections:
+  - name: works
+    label: Works
+    label_singular: Work
+    file: /data/works.json
+    identifier_field: title
+    create: true
+    delete: true
+
+    fields:
+      - label: Title
+        name: title
+        widget: string
+
+      - label: Category
+        name: category
+        widget: select
+        options:
+          - FILM
+          - DIGITAL
+          - MOTION
+          - ZINE
+          - COMMUNITY
+          - ETC.
+
+      - label: Year
+        name: year
+        widget: string
+        required: false
+
+      - label: Cover Image
+        name: cover
+        widget: image
+
+      - label: Gallery
+        name: gallery
+        widget: list
+        required: false
+        field:
+          label: Image
+          name: image
+          widget: image
+
+      - label: Video URL
+        name: video
+        widget: string
+        required: false
+
+      - label: Description
+        name: description
+        widget: text
+        required: false
+
+      - label: Show in Gallery
+        name: visible
+        widget: boolean
+        default: true
