@@ -38,5 +38,15 @@
     "video": "",
     "description": "",
     "visible": true
+  },
+  {
+    "title": "Gallae 1",
+    "category": "MOTION",
+    "year": "2024",
+    "cover": "/assets/uploads/IMG_4173.jpeg",
+    "gallery": [],
+    "video": "",
+    "description": "",
+    "visible": true
   }
 ]
