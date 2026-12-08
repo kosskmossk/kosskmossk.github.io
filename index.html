@@ -1,26 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>kosskmossk.life — preview</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#171717;--muted:#777;--line:#ddd}html[data-theme=dark]{color-scheme:dark;--bg:#141414;--ink:#f2f2f2;--muted:#aaa;--line:#444}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Arial,Helvetica,sans-serif}button,a{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:left}button:hover,button:focus-visible{text-decoration:underline}button:focus-visible{outline:1px solid currentColor;outline-offset:4px}header{display:flex;justify-content:space-between;align-items:center;padding:24px 30px 0;position:sticky;top:0;z-index:2;background:var(--bg)}header nav{display:flex;gap:18px}.brand{font-weight:bold;font-size:15px}.layout{display:grid;grid-template-columns: minmax(135px, 21%) 1fr;gap:24px;padding:30px 30px 100px}aside{position:sticky;top:70px;align-self:start;display:flex;flex-direction:column;gap:3px}aside button{width:max-content}aside button.active:after{content:' ●';font-size:9px}.views{margin-top:45px;display:flex;flex-direction:column;gap:4px}.views button.active{text-decoration:underline}.views button:not(.active){color:var(--muted)}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 20px;align-items:start;padding-top:28px}.work{min-width:0;display:block;width:100%;text-decoration:none!important}.work:nth-child(3n+2){margin-top:42px}.work:nth-child(3n+4){margin-top:26px}.work:nth-child(3n+6){margin-top:58px}.work img,.work svg{display:block;width:100%;height:auto;background:#eee}.number{display:block;margin-top:5px;font-size:12px}.work:hover img,.work:hover svg{opacity:.83}.index{padding-top:28px}.index .work{display:grid;grid-template-columns:45px 1fr 110px 20px;gap:10px;align-items:center;border-top:1px solid var(--line);padding:12px 0;margin:0}.index .work:last-child{border-bottom:1px solid var(--line)}.index .work:hover{color:var(--muted)}.info{max-width:480px;padding:30px 0}.info h1{font-size:17px;font-weight:normal}.info p{color:var(--muted)}dialog{width:min(900px,94vw);max-height:92vh;border:1px solid var(--line);padding:25px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}.dialog-head{display:flex;justify-content:space-between;gap:15px;margin-bottom:25px}.detail-art{max-width:620px;margin:auto}.detail-art svg,.detail-art img{width:100%;display:block}.detail-art video{width:100%}.detail-art .note{color:var(--muted);margin:8px 0}.canvas{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:20px;align-items:start;padding:15px 0 40px}.canvas button{cursor:grab;touch-action:none;position:relative}.canvas button:nth-child(2){margin-top:65px}.canvas button:nth-child(3){margin-top:25px}.canvas svg{width:100%;display:block}.canvas button:active{cursor:grabbing}footer{padding:0 30px 24px;color:var(--muted);font-size:11px} [hidden]{display:none!important}@media(max-width:760px){header{padding:18px 16px 0}header nav{gap:12px}.layout{display:block;padding:24px 16px 70px}aside{position:static;flex-direction:row;flex-wrap:wrap;gap:7px 13px}.views{margin:10px 0 0;flex-basis:100%;flex-direction:row;gap:15px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px;padding-top:24px}.work:nth-child(n){margin:0}.work:nth-child(even){margin-top:22px}.index .work{grid-template-columns:30px 1fr 85px 14px}.canvas{grid-template-columns:1fr 1fr}.canvas button:nth-child(n){margin:0}footer{padding:0 16px 18px}}@media(prefers-reduced-motion:no-preference){body,header{transition:background .18s,color .18s}}
+</style></head><body><header><button class="brand" id="home">kosskmossk.life</button><nav aria-label="Main"><button id="worksNav">WORKS</button><button id="infoNav">INFO</button><button id="theme" aria-label="Switch color theme">DARK</button></nav></header>
+<div class="layout"><aside aria-label="Archive filters"><div id="filters" style="display:contents"></div><div class="views"><button id="galleryBtn" class="active">GALLERY</button><button id="indexBtn">INDEX</button></div></aside><main><section id="works" class="gallery" aria-label="Works"></section><section id="info" class="info" hidden><h1>kosskmossk.life</h1><p>Photography, moving image, printed matter and community.</p><p>Preview — replace this text with your own information.</p></section></main></div><footer>© kosskmossk.life</footer><dialog id="detail"><div class="dialog-head"><span id="detailTitle"></span><button id="close">CLOSE ×</button></div><div id="detailContent"></div></dialog>
+<script>
+// Replace these six sample records with your own works. Each image path is relative to this HTML file.
+// Example: {id:'07',category:'FILM',title:'My photo series',image:'assets/film/cover.webp',media:['assets/film/01.webp','assets/film/02.webp'],alt:'Description of photo'}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>kosskmossk.life</title>
-    <style>
-        body {
-            margin: 0;
-            background: #ffffff;
-            color: #000000;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 18px;
-            font-weight: 400;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-    </style>
-</head>
-<body>
-    kosskmossk.life
-</body>
-</html>
+const records = [];
+
+fetch('/data/works.json', { cache: 'no-store' })
+  .then(response => {
+    if (!response.ok) throw new Error('Failed to load works');
+    return response.json();
+  })
+  .then(data => {
+    records.splice(0, records.length,
+      ...data
+        .filter(work => work.visible !== false)
+        .map((work, index) => ({
+          id: String(index + 1).padStart(2, '0'),
+          title: work.title,
+          category: work.category,
+          year: work.year,
+          image: work.cover,
+          media: work.gallery || [],
+          video: work.video || '',
+          description: work.description || '',
+          alt: work.title
+        }))
+    );
+    if (document.getElementById('info').hidden) render();
+  })
+  .catch(error => {
+    console.error(error);
+    document.getElementById('works').textContent =
+      'Unable to load works.';
+  });
+  
+const categories=['ALL','FILM','DIGITAL','MOTION','ZINE','COMMUNITY','ETC.'];
+const $=id=>document.getElementById(id);let selected='ALL',mode='gallery';
+// Original abstract placeholder graphics, not actual photographs or portfolio works.
+const art={film:['300 400','<rect width="300" height="400" fill="#b0b5a0"/><path d="M0 290Q80 155 130 400M110 400Q130 170 260 32M185 400Q232 200 300 205" fill="none" stroke="#51644e" stroke-width="13" opacity=".65"/><g filter="url(#blur)"><circle cx="210" cy="105" r="50" fill="#a43637"/><circle cx="95" cy="222" r="32" fill="#b55348"/><circle cx="245" cy="247" r="21" fill="#d9c5ad"/></g>'],digital:['300 370','<rect width="300" height="370" fill="#151515"/><path d="M0 15L300 75 300 116 0 56ZM0 100L300 152 300 193 0 151ZM0 190L300 227 300 263 0 239ZM0 275L300 300 300 337 0 325Z" fill="#d1d1cf"/><path d="M0 0L96 0 300 370H220Z" fill="#080808" opacity=".85"/>'],community:['300 400','<rect width="300" height="400" fill="#302b25"/><circle cx="205" cy="90" r="64" fill="#8d533b"/><circle cx="99" cy="148" r="54" fill="#b38b66"/><path d="M0 400V280Q95 176 185 275V400Z" fill="#c1a17b"/><path d="M146 400V234Q208 164 300 251V400Z" fill="#6b4739"/><g fill="#221c1a" opacity=".55"><circle cx="51" cy="305" r="15"/><circle cx="108" cy="330" r="19"/><circle cx="30" cy="372" r="18"/><circle cx="140" cy="387" r="21"/></g>'],zine:['300 400','<rect width="300" height="400" fill="#eae7de"/><rect x="38" y="36" width="224" height="325" fill="#ac0f29"/><g fill="#f1e7d7" font-family="Georgia,serif" font-size="37"><text x="56" y="102">PRINTED</text><text x="56" y="145">MATTER</text><text x="56" y="205" font-size="28">NO. 01</text></g><path d="M57 285H245M57 293H180" stroke="#f1e7d7" stroke-width="2"/>'],motion:['400 225','<rect width="400" height="225" fill="#102c35"/><rect x="40" y="15" width="27" height="70" fill="#c2dce0"/><path d="M0 130L230 80 400 115V225H0Z" fill="#164b60"/><g stroke="#77aab3" fill="none" opacity=".6"><path d="M30 165Q100 157 150 167T280 166T400 175"/><path d="M0 190Q120 175 180 190T380 195"/><path d="M70 210Q160 200 220 211T400 209"/></g>'],etc:['300 300','<rect width="300" height="300" fill="#d2c5b5"/><path d="M0 30Q160 120 300 0M0 185Q130 105 300 165M0 280Q160 200 300 270" fill="none" stroke="#9c8c7d" stroke-width="34" opacity=".5" filter="url(#blur)"/><ellipse cx="158" cy="153" rx="36" ry="32" fill="none" stroke="#524a41" stroke-width="9"/><ellipse cx="155" cy="150" rx="36" ry="32" fill="none" stroke="#dcd6c7" stroke-width="4"/>']};
+function svg(key){const [view,body]=art[key]||art.film;return `<svg viewBox="0 0 ${view}" role="img" aria-label="Abstract sample artwork"><defs><filter id="blur"><feGaussianBlur stdDeviation="8"/></filter><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="3" stitchTiles="stitch"/></filter></defs>${body}<rect width="100%" height="100%" filter="url(#grain)" opacity=".08"/></svg>`}
+function visual(r,path){if(path||r.image){let im=document.createElement('img');im.src=path||r.image;im.alt=r.alt||r.title;im.loading='lazy';return im}let temp=document.createElement('template');temp.innerHTML=svg(r.art);return temp.content.firstElementChild}
+function render(){ $('info').hidden=true;$('works').hidden=false;$('works').className=mode; $('works').replaceChildren();for(const b of $('filters').children){b.classList.toggle('active',b.textContent===selected);b.setAttribute('aria-pressed',String(b.textContent===selected))}for(const r of records.filter(r=>selected==='ALL'||r.category===selected)){let b=document.createElement('button');b.className='work';b.setAttribute('aria-label',r.title+' — '+r.category);if(mode==='gallery'){b.append(visual(r));let n=document.createElement('span');n.className='number';n.textContent=r.id+(r.category==='MOTION'?' ▷':'');b.append(n)}else{for(const t of [r.id,r.title,r.category,'↗']){let s=document.createElement('span');s.textContent=t;b.append(s)}}b.onclick=()=>openWork(r);$('works').append(b)}}
+for(const c of categories){let b=document.createElement('button');b.textContent=c;b.onclick=()=>{selected=c;render()};$('filters').append(b)}
+function setMode(m){mode=m;$('galleryBtn').classList.toggle('active',m==='gallery');$('indexBtn').classList.toggle('active',m==='index');$('galleryBtn').setAttribute('aria-pressed',String(m==='gallery'));$('indexBtn').setAttribute('aria-pressed',String(m==='index'));render()}
+$('galleryBtn').onclick=()=>setMode('gallery');$('indexBtn').onclick=()=>setMode('index');$('home').onclick=()=>{selected='ALL';setMode('gallery')};$('worksNav').onclick=render;$('infoNav').onclick=()=>{$('works').hidden=true;$('info').hidden=false};
+function setTheme(d){document.documentElement.dataset.theme=d?'dark':'light';$('theme').textContent=d?'LIGHT':'DARK';try{localStorage.setItem('km-theme',d?'dark':'light')}catch{}}let dark=false;try{dark=localStorage.getItem('km-theme')==='dark'}catch{}setTheme(dark);$('theme').onclick=()=>setTheme(document.documentElement.dataset.theme!=='dark');
+function openWork(r){$('detailTitle').textContent=r.category+' / '+r.id;let c=$('detailContent');c.replaceChildren();c.className=r.category==='ZINE'?'canvas':'detail-art';if(r.category==='ZINE'){const items=r.media?.length?r.media:[null,null,null];items.forEach((p,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Move artwork '+(i+1));b.append(p?visual(r,p):visual({...r,art:['zine','film','etc'][i%3]}));let x=0,y=0,sx,sy;b.onpointerdown=e=>{sx=e.clientX-x;sy=e.clientY-y;b.setPointerCapture(e.pointerId)};b.onpointermove=e=>{if(b.hasPointerCapture(e.pointerId)){x=e.clientX-sx;y=e.clientY-sy;b.style.transform=`translate(${x}px,${y}px)`}};c.append(b)})}else if(r.video){let v=document.createElement('video');v.controls=true;v.src=r.video;v.poster=r.image||'';c.append(v)}else{for(const p of r.media?.length?r.media:[null])c.append(visual(r,p));if(r.category==='MOTION'){let n=document.createElement('p');n.className='note';n.textContent='Preview only — no video uploaded.';c.append(n)}}$('detail').showModal()}
+$('close').onclick=()=>$('detail').close();$('detail').onclick=e=>{if(e.target===$('detail'))$('detail').close()};setMode('gallery');
+</script></body></html>
