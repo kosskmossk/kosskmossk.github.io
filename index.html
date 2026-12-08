@@ -9,15 +9,30 @@
 
 .sidebar-ad{width:min(100%,260px);margin:23px 0 0}
 .sidebar-ad figcaption{margin-bottom:4px;color:var(--muted);font-size:11px}
+.sidebar-ad a{display:block}
 .sidebar-ad img{display:block;width:100%;height:auto}
 @media(max-width:760px){.sidebar-ad{width:min(100%,320px);margin-top:10px}}
 </style></head><body><header><button class="brand" id="home">kosskmossk.life</button><nav aria-label="Main"><button id="worksNav">WORKS</button><button id="infoNav">INFO</button><button id="theme" aria-label="Switch color theme">DARK</button></nav></header>
-<div class="layout"><aside aria-label="Archive filters"><div id="filters" style="display:contents"></div><div class="views"><button id="galleryBtn" class="active">GALLERY</button><button id="indexBtn">INDEX</button></div><figure class="sidebar-ad"><figcaption>광고</figcaption><img src="/assets/ad-gosat.jpg" alt="고살(GOSAT) 유튜브 채널 오픈 안내" width="800" height="446"></figure></aside><main><section id="works" class="gallery" aria-label="Works"></section><section id="info" class="info" hidden><h1>kosskmossk.life</h1><p>Photography, moving image, printed matter and community.</p><p>Preview — replace this text with your own information.</p></section></main></div><footer>© kosskmossk.life</footer><dialog id="detail"><div class="dialog-head"><span id="detailTitle"></span><button id="close">CLOSE ×</button></div><div id="detailContent"></div></dialog>
+<div class="layout"><aside aria-label="Archive filters"><div id="filters" style="display:contents"></div><div class="views"><button id="galleryBtn" class="active">GALLERY</button><button id="indexBtn">INDEX</button></div><figure class="sidebar-ad"><figcaption>광고</figcaption><a id="bannerLink" href="https://www.youtube.com/@Gosat"><img src="/assets/ad-gosat.jpg" alt="고살(GOSAT) 유튜브 채널 방문" width="800" height="446"></a></figure></aside><main><section id="works" class="gallery" aria-label="Works"></section><section id="info" class="info" hidden><h1>kosskmossk.life</h1><p>Photography, moving image, printed matter and community.</p><p>Preview — replace this text with your own information.</p></section></main></div><footer>© kosskmossk.life</footer><dialog id="detail"><div class="dialog-head"><span id="detailTitle"></span><button id="close">CLOSE ×</button></div><div id="detailContent"></div></dialog>
 <script>
 // Replace these six sample records with your own works. Each image path is relative to this HTML file.
 // Example: {id:'07',category:'FILM',title:'My photo series',image:'assets/film/cover.webp',media:['assets/film/01.webp','assets/film/02.webp'],alt:'Description of photo'}
 
 const records = [];
+
+fetch('/data/banner.json', { cache: 'no-store' })
+  .then(response => {
+    if (!response.ok) return null;
+    return response.json();
+  })
+  .then(config => {
+    if (typeof config?.url !== 'string') return;
+    const url = new URL(config.url);
+    if (url.protocol === 'https:' && !url.username && !url.password) {
+      document.getElementById('bannerLink').href = url.href;
+    }
+  })
+  .catch(() => {});
 
 fetch('/data/works.json', { cache: 'no-store' })
   .then(response => {

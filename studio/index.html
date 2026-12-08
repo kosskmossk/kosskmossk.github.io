@@ -13,7 +13,7 @@
 <section class="shell" id="app" hidden><aside id="sidebar"></aside><section><div id="status" role="status" aria-live="polite"></div><div id="content"></div></section></section><div id="loginStatus" role="status" aria-live="polite"></div></main>
 <script>
 'use strict';
-const REPO='kosskmossk/kosskmossk.github.io', BRANCH='main', DATA='data/works.json', UPLOAD='assets/uploads/', API='https://api.github.com/repos/'+REPO;
+const REPO='kosskmossk/kosskmossk.github.io', BRANCH='main', DATA='data/works.json', BANNER='data/banner.json', UPLOAD='assets/uploads/', API='https://api.github.com/repos/'+REPO;
 const CATS=['ALL WORKS','FILM','DIGITAL','MOTION','ZINE','COMMUNITY','ETC.'];
 const $=id=>document.getElementById(id); let token='', records=[], baseHead='', cat='ALL WORKS', view='list', editing=-1, draft=null, staged=new Map(), busy=false, dirty=false, filterText='', assetCache=[];
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -34,7 +34,7 @@ function mediaURL(p){if(typeof p!=='string'||!p)return '';if(staged.has(p))retur
 function image(path,cls='thumb'){const n=el('img',cls);const u=mediaURL(path);if(u)n.src=u;n.alt='';n.loading='lazy';return n}
 function normalizeGallery(a){return Array.isArray(a)?a.map(x=>typeof x==='string'?x:x&&typeof x.image==='string'?x.image:'').filter(Boolean):[]}
 function show(v){view=v;render()}
-function sidebar(){const s=$('sidebar');s.replaceChildren();CATS.forEach(c=>s.append(button(c+(view==='list'&&cat===c?' ●':''),()=>{if(!leave())return;cat=c;filterText='';show('list')},'link '+(view==='list'&&cat===c?'active':''))));s.append(el('div','rule'),button('MEDIA',()=>{if(!leave())return;run(async()=>{await fetchAssets();show('media')})},'link '+(view==='media'?'active':'')),button('SETTINGS',()=>{if(leave())show('settings')},'link '+(view==='settings'?'active':'')))}
+function sidebar(){const s=$('sidebar');s.replaceChildren();CATS.forEach(c=>s.append(button(c+(view==='list'&&cat===c?' ●':''),()=>{if(!leave())return;cat=c;filterText='';show('list')},'link '+(view==='list'&&cat===c?'active':''))));s.append(el('div','rule'),button('MEDIA',()=>{if(!leave())return;run(async()=>{await fetchAssets();show('media')})},'link '+(view==='media'?'active':'')),button('SETTINGS',()=>{if(leave())run(async()=>{await loadBanner();show('settings')})},'link '+(view==='settings'?'active':'')))}
 function render(){sidebar();const c=$('content');c.replaceChildren();if(view==='list')renderList(c);if(view==='edit')renderEditor(c);if(view==='media')renderMedia(c);if(view==='settings')renderSettings(c);if(busy)setBusy(true)}
 function bar(c,title,actions=[]){const b=el('div','bar');b.append(el('h1','',title));const t=el('div','toolbar');t.append(...actions);b.append(t);c.append(b)}
 function renderList(c){bar(c,cat,[button('REFRESH',()=>run(async()=>{await load();render();notice('최신 데이터 불러옴','ok')})),button('+ NEW WORK',()=>edit(-1),'primary')]);const q=el('input','search');q.placeholder='Search works';q.value=filterText;q.addEventListener('input',()=>{filterText=q.value;drawRows()});c.append(q);const rows=el('div');c.append(rows);function drawRows(){rows.replaceChildren();const subset=records.map((r,i)=>({r,i})).filter(({r})=>(cat==='ALL WORKS'||r.category===cat)&&String(r.title||'').toLowerCase().includes(filterText.toLowerCase()));rows.append(el('p','muted',subset.length+' works'));if(!subset.length)rows.append(el('div','empty','No works'));for(const {r,i} of subset){const w=el('article','work');w.append(image(r.cover));const meta=el('div');meta.append(el('strong','',r.title||'Untitled'),el('div','muted',[r.category,r.year,r.visible===false?'HIDDEN (public file)':'PUBLIC'].filter(Boolean).join(' / ')));w.append(meta);const acts=el('div','actions');const up=button('↑',()=>reorder(i,-1)),down=button('↓',()=>reorder(i,1));if(i===0)up.disabled=true;if(i===records.length-1)down.disabled=true;acts.append(up,down,button('EDIT',()=>edit(i)),button('DELETE',()=>{if(confirm('작업물 항목만 삭제할까요? 이미지 파일은 유지됩니다.'))run(async()=>{const a=clone(records);a.splice(i,1);await publish(a,new Map(),'Remove work');render()})}));w.append(acts);rows.append(w)}}drawRows()}
@@ -50,7 +50,66 @@ async function save(){draft.title=String(draft.title||'').trim();if(!draft.title
 async function publish(next,files,message){const h=await head();if(h!==baseHead)throw Error('다른 변경사항이 발견되었습니다. 덮어쓰지 않았습니다. 편집 내용을 따로 복사한 후 CANCEL → REFRESH하고 다시 시도하세요.');const old=await api('/git/commits/'+h);const tree=[];let n=0;for(const [p,f] of files){notice('이미지 업로드 '+(++n)+' / '+files.size);const b=await api('/git/blobs','POST',{content:await file64(f.blob),encoding:'base64'});tree.push({path:p.slice(1),mode:'100644',type:'blob',sha:b.sha})}tree.push({path:DATA,mode:'100644',type:'blob',content:JSON.stringify(next,null,2)+'\n'});const t=await api('/git/trees','POST',{base_tree:old.tree.sha,tree});const commit=await api('/git/commits','POST',{message:'Studio: '+message,tree:t.sha,parents:[h]});await api('/git/refs/heads/'+BRANCH,'PATCH',{sha:commit.sha,force:false});baseHead=commit.sha;records=next;assetCache=[];notice('GitHub 저장 성공. Pages 배포 상태는 Actions에서 확인하세요.','ok')}
 async function fetchAssets(){try{const a=await api('/contents/'+UPLOAD.replace(/\/$/,'')+'?ref='+BRANCH);assetCache=Array.isArray(a)?a.filter(x=>x.type==='file'&&/\.(jpe?g|png|webp|avif|gif)$/i.test(x.name)):[]}catch(e){if(e.message.startsWith('GitHub 404'))assetCache=[];else throw e}}
 function renderMedia(c){bar(c,'MEDIA',[button('REFRESH',()=>run(async()=>{await fetchAssets();render()}))]);c.append(el('p','muted',assetCache.length+' files · 읽기 전용 미디어 라이브러리'));const g=el('div','media-grid');assetCache.forEach(a=>{const m=el('div','media-item');m.append(image('/'+a.path),el('small','',a.name),el('small','muted',Math.round(a.size/1024)+' KB'));g.append(m)});c.append(g)}
-function renderSettings(c){bar(c,'SETTINGS');for(const [k,v] of Object.entries({Repository:REPO,Branch:BRANCH,Data:DATA,Media:UPLOAD,Authentication:'GitHub PAT · memory only',Version:'Studio v0.1'})){const d=el('div','field');d.append(el('small','muted',k),el('div','',v));c.append(d)}const a=el('a','', 'GITHUB ACTIONS ↗');a.href='https://github.com/'+REPO+'/actions';a.target='_blank';a.rel='noopener noreferrer';c.append(a)}
+let banner = null;
+async function loadBanner() {
+  const file = await api('/contents/'+BANNER+'?ref='+BRANCH);
+  banner = { url: JSON.parse(decode64(file.content)).url, sha: file.sha };
+}
+
+async function saveBanner(value) {
+  let url;
+  try { url = new URL(value.trim()); } catch {}
+  if (!url || url.protocol !== 'https:' || url.username || url.password) {
+    throw Error('광고 링크에 올바른 https:// 주소를 입력하세요.');
+  }
+  if (url.href === banner.url) {
+    notice('현재 저장된 광고 링크입니다.', 'ok');
+    return;
+  }
+
+  const json = JSON.stringify({ url: url.href }, null, 2)+'\n';
+  const bytes = new TextEncoder().encode(json);
+  try {
+    const result = await api('/contents/'+BANNER, 'PUT', {
+      message: 'Studio: Update homepage banner link',
+      content: btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join('')),
+      sha: banner.sha,
+      branch: BRANCH
+    });
+    banner = { url: url.href, sha: result.content.sha };
+  } catch (error) {
+    if (!/^GitHub (409|422):/.test(error.message)) throw error;
+    await loadBanner();
+    render();
+    throw Error('광고 링크를 저장하지 못했습니다. 최신 주소를 불러왔으니 확인한 뒤 다시 저장하세요.');
+  }
+
+  await load();
+  notice('광고 링크 저장 완료. Pages 배포가 끝나면 홈페이지에 반영됩니다.', 'ok');
+}
+
+function renderBannerSettings(parent) {
+  const form = el('form', 'field');
+  const label = el('label', '', '광고 배너 링크');
+  const input = el('input');
+  label.htmlFor = input.id = 'banner-url';
+  input.type = 'url';
+  input.required = true;
+  input.value = banner.url;
+  const save = el('button', 'primary', '광고 링크 저장');
+  save.type = 'submit';
+  form.append(label, input, save);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    run(async () => {
+      await saveBanner(input.value);
+      input.value = banner.url;
+    });
+  });
+  parent.append(form);
+}
+
+function renderSettings(c){bar(c,'SETTINGS');renderBannerSettings(c);for(const [k,v] of Object.entries({Repository:REPO,Branch:BRANCH,Data:DATA,Media:UPLOAD,Authentication:'GitHub PAT · memory only',Version:'Studio v0.1'})){const d=el('div','field');d.append(el('small','muted',k),el('div','',v));c.append(d)}const a=el('a','', 'GITHUB ACTIONS ↗');a.href='https://github.com/'+REPO+'/actions';a.target='_blank';a.rel='noopener noreferrer';c.append(a)}
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{token=$('token').value.trim();$('token').value='';try{await load()}catch(e){token='';throw e}$('login').hidden=true;$('loginStatus').textContent='';$('app').hidden=false;$('logout').hidden=false;render();notice('연결 완료','ok')})});
 $('logout').addEventListener('click',()=>{if(busy||!leave())return;token='';records=[];baseHead='';$('app').hidden=true;$('logout').hidden=true;$('login').hidden=false;$('status').textContent='';$('token').focus()});
 $('theme').addEventListener('click',()=>{document.body.classList.toggle('dark');$('theme').textContent=document.body.classList.contains('dark')?'LIGHT':'DARK'});window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
