@@ -7,7 +7,38 @@
 <script>
 // Replace these six sample records with your own works. Each image path is relative to this HTML file.
 // Example: {id:'07',category:'FILM',title:'My photo series',image:'assets/film/cover.webp',media:['assets/film/01.webp','assets/film/02.webp'],alt:'Description of photo'}
-const records=[{id:'01',category:'FILM',title:'Untitled 01',art:'film'},{id:'02',category:'DIGITAL',title:'Untitled 02',art:'digital'},{id:'03',category:'COMMUNITY',title:'Untitled 03',art:'community'},{id:'04',category:'ZINE',title:'Untitled 04',art:'zine'},{id:'05',category:'MOTION',title:'Untitled 05',art:'motion'},{id:'06',category:'ETC.',title:'Untitled 06',art:'etc'}];
+
+const records = [];
+
+fetch('/data/works.json', { cache: 'no-store' })
+  .then(response => {
+    if (!response.ok) throw new Error('Failed to load works');
+    return response.json();
+  })
+  .then(data => {
+    records.splice(0, records.length,
+      ...data
+        .filter(work => work.visible !== false)
+        .map((work, index) => ({
+          id: String(index + 1).padStart(2, '0'),
+          title: work.title,
+          category: work.category,
+          year: work.year,
+          image: work.cover,
+          media: work.gallery || [],
+          video: work.video || '',
+          description: work.description || '',
+          alt: work.title
+        }))
+    );
+    if (document.getElementById('info').hidden) render();
+  })
+  .catch(error => {
+    console.error(error);
+    document.getElementById('works').textContent =
+      'Unable to load works.';
+  });
+  
 const categories=['ALL','FILM','DIGITAL','MOTION','ZINE','COMMUNITY','ETC.'];
 const $=id=>document.getElementById(id);let selected='ALL',mode='gallery';
 // Original abstract placeholder graphics, not actual photographs or portfolio works.
