@@ -36,16 +36,29 @@ bannerPosition.addEventListener('change', placeBanner);
 placeBanner();
 
 fetch('/data/banner.json', { cache: 'no-store' })
-  .then(response => {
-    if (!response.ok) return null;
-    return response.json();
-  })
+  .then(response => response.ok ? response.json() : null)
   .then(config => {
-    if (typeof config?.url !== 'string') return;
-    const url = new URL(config.url);
-    if (url.protocol === 'https:' && !url.username && !url.password) {
-      document.getElementById('bannerLink').href = url.href;
+    if (!config) return;
+    const banners = config.banners ?? [{ image: '/assets/ad-gosat.jpg', url: config.url, alt: '고살(GOSAT) 유튜브 채널 방문' }];
+    if (!Array.isArray(banners)) return;
+    const links = document.createDocumentFragment();
+    for (const banner of banners) {
+      if (typeof banner?.image !== 'string' || !/^\/assets\/[a-zA-Z0-9_./-]+\.(jpe?g|png|webp|avif)$/i.test(banner.image)) continue;
+      try {
+        const url = new URL(banner.url);
+        const imageURL = new URL(banner.image, location.origin);
+        if (url.protocol !== 'https:' || url.username || url.password || !imageURL.pathname.startsWith('/assets/')) continue;
+        const link = document.createElement('a');
+        link.href = url.href;
+        const image = document.createElement('img');
+        image.src = imageURL.href;
+        image.alt = banner.alt || '광고 링크';
+        image.loading = 'lazy';
+        link.append(image);
+        links.append(link);
+      } catch {}
     }
+    bannerGroup.replaceChildren(links);
   })
   .catch(() => {});
 
