@@ -1,15 +1,5 @@
 [
   {
-    "title": "test-001",
-    "category": "FILM",
-    "year": "2026",
-    "cover": "/assets/uploads/pasted-image-1796714959991.png",
-    "gallery": [],
-    "video": "",
-    "description": "",
-    "visible": true
-  },
-  {
     "title": "Seven Sisters 1",
     "category": "DIGITAL",
     "year": "2025",
