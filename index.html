@@ -1,5 +1,8 @@
+
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>kosskmossk.life</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1">
+
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#171717;--muted:#777;--line:#ddd}html[data-theme=dark]{color-scheme:dark;--bg:#141414;--ink:#f2f2f2;--muted:#aaa;--line:#444}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Arial,Helvetica,sans-serif}button,a{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:left}button:hover,button:focus-visible{text-decoration:underline}button:focus-visible{outline:1px solid currentColor;outline-offset:4px}header{display:flex;justify-content:space-between;align-items:center;padding:24px 30px 0;position:sticky;top:0;z-index:2;background:var(--bg)}header nav{display:flex;gap:18px}.brand{font-weight:bold;font-size:15px}.layout{display:grid;grid-template-columns: minmax(135px, 21%) 1fr;gap:24px;padding:30px 30px 100px}aside{position:sticky;top:70px;align-self:start;display:flex;flex-direction:column;gap:3px}aside button{width:max-content}aside button.active:after{content:' ●';font-size:9px}.views{margin-top:45px;display:flex;flex-direction:column;gap:4px}.views button.active{text-decoration:underline}.views button:not(.active){color:var(--muted)}.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 20px;align-items:start;padding-top:28px}.work{min-width:0;display:block;width:100%;text-decoration:none!important}.work:nth-child(3n+2){margin-top:42px}.work:nth-child(3n+4){margin-top:26px}.work:nth-child(3n+6){margin-top:58px}.work img,.work svg{display:block;width:100%;height:auto;background:#eee}
 .work-caption{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:12px}
@@ -119,3 +122,10 @@ function setTheme(d){document.documentElement.dataset.theme=d?'dark':'light';$('
 function openWork(r){$('detailTitle').textContent=r.category+' / '+r.id;let c=$('detailContent');c.replaceChildren();c.className=r.category==='ZINE'?'canvas':'detail-art';if(r.category==='ZINE'){const items=r.media?.length?r.media:[null,null,null];items.forEach((p,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Move artwork '+(i+1));b.append(p?visual(r,p):visual({...r,art:['zine','film','etc'][i%3]}));let x=0,y=0,sx,sy;b.onpointerdown=e=>{sx=e.clientX-x;sy=e.clientY-y;b.setPointerCapture(e.pointerId)};b.onpointermove=e=>{if(b.hasPointerCapture(e.pointerId)){x=e.clientX-sx;y=e.clientY-sy;b.style.transform=`translate(${x}px,${y}px)`}};c.append(b)})}else if(r.video){let v=document.createElement('video');v.controls=true;v.src=r.video;v.poster=r.image||'';c.append(v)}else{for(const p of r.media?.length?r.media:[null])c.append(visual(r,p));if(r.category==='MOTION'){let n=document.createElement('p');n.className='note';n.textContent='Preview only — no video uploaded.';c.append(n)}}$('detail').showModal()}
 $('close').onclick=()=>$('detail').close();$('detail').onclick=e=>{if(e.target===$('detail'))$('detail').close()};setMode('gallery');
 </script></body></html>
+Draggable item chatgpt:project:g-p-6a45f3aedda08191b901ffba13844626 was dropped over droppable area chatgpt:project:g-p-6a45f3aedda08191b901ffba13844626
+
+
+
+
+150명
+⋮⋮⋮⋮
