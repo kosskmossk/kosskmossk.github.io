@@ -115,7 +115,7 @@ function render(){ $('info').hidden=true;$('works').hidden=false;$('works').clas
   caption.append(title, year);
   b.append(visual(r), caption);
 }else{for(const t of [r.id,r.title,r.category,'↗']){let s=document.createElement('span');s.textContent=t;b.append(s)}}b.onclick=()=>openWork(r);$('works').append(b)}}
-for(const c of categories){let b=document.createElement('button');b.textContent=c;b.onclick=()=>{selected=c;render()};$('filters').append(b)}
+for(const c of categories){let b=document.createElement('button');b.textContent=c;b.onclick=()=>{if(c==='COMMUNITY'){location.href='/community/movieclub/';return}selected=c;render()};$('filters').append(b)}
 function setMode(m){mode=m;$('galleryBtn').classList.toggle('active',m==='gallery');$('indexBtn').classList.toggle('active',m==='index');$('galleryBtn').setAttribute('aria-pressed',String(m==='gallery'));$('indexBtn').setAttribute('aria-pressed',String(m==='index'));render()}
 $('galleryBtn').onclick=()=>setMode('gallery');$('indexBtn').onclick=()=>setMode('index');$('home').onclick=()=>{selected='ALL';setMode('gallery')};$('worksNav').onclick=render;$('infoNav').onclick=()=>{$('works').hidden=true;$('info').hidden=false};
 function setTheme(d){document.documentElement.dataset.theme=d?'dark':'light';$('theme').textContent=d?'LIGHT':'DARK';try{localStorage.setItem('km-theme',d?'dark':'light')}catch{}}let dark=false;try{dark=localStorage.getItem('km-theme')==='dark'}catch{}setTheme(dark);$('theme').onclick=()=>setTheme(document.documentElement.dataset.theme!=='dark');
