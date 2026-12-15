@@ -122,10 +122,3 @@ function setTheme(d){document.documentElement.dataset.theme=d?'dark':'light';$('
 function openWork(r){$('detailTitle').textContent=r.category+' / '+r.id;let c=$('detailContent');c.replaceChildren();c.className=r.category==='ZINE'?'canvas':'detail-art';if(r.category==='ZINE'){const items=r.media?.length?r.media:[null,null,null];items.forEach((p,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Move artwork '+(i+1));b.append(p?visual(r,p):visual({...r,art:['zine','film','etc'][i%3]}));let x=0,y=0,sx,sy;b.onpointerdown=e=>{sx=e.clientX-x;sy=e.clientY-y;b.setPointerCapture(e.pointerId)};b.onpointermove=e=>{if(b.hasPointerCapture(e.pointerId)){x=e.clientX-sx;y=e.clientY-sy;b.style.transform=`translate(${x}px,${y}px)`}};c.append(b)})}else if(r.video){let v=document.createElement('video');v.controls=true;v.src=r.video;v.poster=r.image||'';c.append(v)}else{for(const p of r.media?.length?r.media:[null])c.append(visual(r,p));if(r.category==='MOTION'){let n=document.createElement('p');n.className='note';n.textContent='Preview only — no video uploaded.';c.append(n)}}$('detail').showModal()}
 $('close').onclick=()=>$('detail').close();$('detail').onclick=e=>{if(e.target===$('detail'))$('detail').close()};setMode('gallery');
 </script></body></html>
-Draggable item chatgpt:project:g-p-6a45f3aedda08191b901ffba13844626 was dropped over droppable area chatgpt:project:g-p-6a45f3aedda08191b901ffba13844626
-
-
-
-
-150명
-⋮⋮⋮⋮
